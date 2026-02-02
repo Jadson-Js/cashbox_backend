@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  password   String
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model Transaction {
+  id               String          @id @default(uuid())
+  amount           Decimal
+  type             TransactionType
+  description      String?
+  transaction_date DateTime        @default(now())
+  created_at       DateTime        @default(now())
+  updated_at       DateTime        @default(now()) @updatedAt
+
+  user_id     String
+  category_id String
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  category    Category @relation(fields: [category_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("transactions")
+}
+
+model Category {
+  id         String   @id @default(uuid())
+  icon_name  String
+  title      String
+  icon_color String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@map("categories")
+}
